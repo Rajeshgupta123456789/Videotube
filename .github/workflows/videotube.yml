@@ -1,0 +1,192 @@
+name: videotube
+on:
+  workflow_dispatch:
+env:
+  AWS_REGION: us-east-1
+  CLUSTER_NAME: my-eks-cluster
+  HELM_NAMESPACE: default
+jobs:
+  Checkout_Code:
+    name: Checkout Code
+    runs-on: ubuntu-latest
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+      with:
+        repository: Rajeshgupta123456789/Videotube
+  Terraform_Init_Plan:
+    name: Terraform Init & Plan
+    runs-on: ubuntu-latest
+    needs: Checkout_Code
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+#     # This item has no matching transformer
+#     - catchError:
+#       - key: buildResult
+#         value:
+#           isLiteral: true
+#           value: SUCCESS
+#       - key: stageResult
+#         value:
+#           isLiteral: true
+#           value: FAILURE
+  Terraform_Apply_Manual_Approval_:
+    name: Terraform Apply (Manual Approval)
+    runs-on: ubuntu-latest
+    needs: Terraform_Init_Plan
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+#     # This item has no matching transformer
+#     - catchError:
+#       - key: buildResult
+#         value:
+#           isLiteral: true
+#           value: SUCCESS
+#       - key: stageResult
+#         value:
+#           isLiteral: true
+#           value: FAILURE
+  Update_kubeconfig:
+    name: Update kubeconfig
+    runs-on: ubuntu-latest
+    needs: Terraform_Apply_Manual_Approval_
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+#     # This item has no matching transformer
+#     - catchError:
+#       - key: buildResult
+#         value:
+#           isLiteral: true
+#           value: SUCCESS
+#       - key: stageResult
+#         value:
+#           isLiteral: true
+#           value: FAILURE
+  Login_to_ECR:
+    name: Login to ECR
+    runs-on: ubuntu-latest
+    needs: Update_kubeconfig
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+#     # This item has no matching transformer
+#     - catchError:
+#       - key: buildResult
+#         value:
+#           isLiteral: true
+#           value: SUCCESS
+#       - key: stageResult
+#         value:
+#           isLiteral: true
+#           value: FAILURE
+  Build_Push_Backend_Image:
+    name: Build & Push Backend Image
+    runs-on: ubuntu-latest
+    needs: Login_to_ECR
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+#     # This item has no matching transformer
+#     - catchError:
+#       - key: buildResult
+#         value:
+#           isLiteral: true
+#           value: SUCCESS
+#       - key: stageResult
+#         value:
+#           isLiteral: true
+#           value: FAILURE
+  Build_Push_Frontend_Image:
+    name: Build & Push Frontend Image
+    runs-on: ubuntu-latest
+    needs: Build_Push_Backend_Image
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+#     # This item has no matching transformer
+#     - catchError:
+#       - key: buildResult
+#         value:
+#           isLiteral: true
+#           value: SUCCESS
+#       - key: stageResult
+#         value:
+#           isLiteral: true
+#           value: FAILURE
+  Deploy_Frontend_with_Helm:
+    name: Deploy Frontend with Helm
+    runs-on: ubuntu-latest
+    needs: Build_Push_Frontend_Image
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+#     # This item has no matching transformer
+#     - catchError:
+#       - key: buildResult
+#         value:
+#           isLiteral: true
+#           value: SUCCESS
+#       - key: stageResult
+#         value:
+#           isLiteral: true
+#           value: FAILURE
+  Deploy_Backend_with_Helm:
+    name: Deploy Backend with Helm
+    runs-on: ubuntu-latest
+    needs: Deploy_Frontend_with_Helm
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+#     # This item has no matching transformer
+#     - catchError:
+#       - key: buildResult
+#         value:
+#           isLiteral: true
+#           value: SUCCESS
+#       - key: stageResult
+#         value:
+#           isLiteral: true
+#           value: FAILURE
+  Terraform_Destroy_Manual_:
+    if:
+#       # Unsupported condition(s) [expression]
+    name: Terraform Destroy (Manual)
+    runs-on: ubuntu-latest
+    needs: Deploy_Backend_with_Helm
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+#     # This item has no matching transformer
+#     - catchError:
+#       - key: buildResult
+#         value:
+#           isLiteral: true
+#           value: SUCCESS
+#       - key: stageResult
+#         value:
+#           isLiteral: true
+#           value: FAILURE
+  Post-Build:
+    if: always()
+    name: Post Build
+    runs-on: ubuntu-latest
+    needs:
+    - Checkout_Code
+    - Terraform_Init_Plan
+    - Terraform_Apply_Manual_Approval_
+    - Update_kubeconfig
+    - Login_to_ECR
+    - Build_Push_Backend_Image
+    - Build_Push_Frontend_Image
+    - Deploy_Frontend_with_Helm
+    - Deploy_Backend_with_Helm
+    - Terraform_Destroy_Manual_
+    steps:
+    - name: echo message
+      run: "echo ð\x9F\x93¦ Pipeline finished. Check logs above."
+      if: always()
